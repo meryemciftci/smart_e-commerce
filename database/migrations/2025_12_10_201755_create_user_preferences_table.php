@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('user_preferences', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->unsignedBigInteger('user_id');
             $table->json('viewed_products')->nullable(); // Son bakılan ürünler
             $table->json('favorite_categories')->nullable();
             $table->json('search_history')->nullable();

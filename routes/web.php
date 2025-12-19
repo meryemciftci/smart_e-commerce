@@ -8,6 +8,12 @@ use App\Services\AI\ProductDescriptionService;
 Route::get('/', function () {
     return view('welcome');
 });
+Route::get('/sentiment-test', function () {
+    return view('sentiment-test');
+});
+Route::get('/recommendation-test', function () {
+    return view('recommendation-test');
+});
 Route::get('/test-ai', function () {
     $aiService = new BaseAIService();
     
@@ -84,5 +90,25 @@ Route::get('/test-gemini-key', function () {
         
     } catch (Exception $e) {
         echo "<p style='color:red;'>Exception: " . $e->getMessage() . "</p>";
+    }
+});
+
+Route::get('/last-error', function () {
+    $logFile = storage_path('logs/laravel.log');
+    
+    if (file_exists($logFile)) {
+        $content = file_get_contents($logFile);
+        
+        // Son ERROR satırlarını bul
+        preg_match_all('/\[.*?\] local\.(ERROR|CRITICAL):.*?(?=\[|$)/s', $content, $matches);
+        
+        $lastErrors = array_slice($matches[0], -3); // Son 3 hata
+        
+        echo "<h2>Son Hatalar:</h2>";
+        foreach ($lastErrors as $error) {
+            echo "<div style='background:#fee; padding:15px; margin:10px 0; border-radius:5px;'>";
+            echo "<pre style='white-space: pre-wrap; font-size:13px;'>" . htmlspecialchars($error) . "</pre>";
+            echo "</div>";
+        }
     }
 });

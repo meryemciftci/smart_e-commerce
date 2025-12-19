@@ -5,6 +5,7 @@ namespace App\Http\Controllers\API;
 use App\Http\Controllers\Controller;
 use App\Services\AI\ProductDescriptionService;
 use App\Services\AI\SentimentAnalysisService;
+use App\Services\AI\RecommendationService;
 use Illuminate\Http\Request;
 
 
@@ -12,13 +13,16 @@ class ProductAIController extends Controller
 {
     private $descriptionService;
     private $sentimentService;
+    private $recommendationService;
     
     public function __construct(
         ProductDescriptionService $descriptionService,
-        SentimentAnalysisService $sentimentService
+        SentimentAnalysisService $sentimentService,
+        RecommendationService $recommendationService
     ) {
         $this->descriptionService = $descriptionService;
         $this->sentimentService = $sentimentService;
+        $this->recommendationService = $recommendationService;
     }
 
     /**
@@ -55,4 +59,61 @@ class ProductAIController extends Controller
         // JSON olarak döndür
         return response()->json($result);
     }
+    /**
+     * Kullanıcıya ürün önerileri getir
+     */
+    public function getRecommendations(Request $request)
+    {
+        $validated = $request->validate([
+            'user_id' => 'required|integer',
+            'limit' => 'nullable|integer|min:1|max:20'
+        ]);
+
+        $result = $this->recommendationService->generateRecommendations(
+            $validated['user_id'],
+            $validated['limit'] ?? 10
+        );
+
+        return response()->json($result);
+    }
+
+    /**
+     * Ürün görüntüleme kaydı
+     */
+    public function trackView(Request $request)
+    {
+        $validated = $request->validate([
+            'user_id' => 'required|integer',
+            'product_id' => 'required|integer'
+        ]);
+
+        $this->recommendationService->trackProductView(
+            $validated['user_id'],
+            $validated['product_id']
+        );
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Görüntüleme kaydedildi'
+        ]);
+    }
+
+    /**
+     * AI ile akıllı öneri
+     */
+    public function getAISuggestion(Request $request)
+    {
+        $validated = $request->validate([
+            'user_id' => 'required|integer',
+            'context' => 'nullable|string|max:500'
+        ]);
+
+        $result = $this->recommendationService->generateAIRecommendation(
+            $validated['user_id'],
+            $validated['context'] ?? ''
+        );
+
+        return response()->json($result);
+    }
+
 }

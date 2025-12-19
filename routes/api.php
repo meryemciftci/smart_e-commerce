@@ -13,4 +13,12 @@ Route::get('/user', function (Request $request) {
 Route::prefix('ai')->group(function () {
     Route::post('/generate-description', [ProductAIController::class, 'generateDescription']);
     Route::post('/analyze-sentiment', [ProductAIController::class, 'analyzeSentiment']);
+
+    // Recommendation endpoints
+    Route::post('/recommendations', [ProductAIController::class, 'getRecommendations']);
+    Route::post('/track-view', [ProductAIController::class, 'trackView']);
+    Route::post('/ai-suggestion', [ProductAIController::class, 'getAISuggestion']);
+
+    
+
 });

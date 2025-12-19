@@ -11,7 +11,7 @@ class SentimentAnalysisService extends BaseAIService
     
     public function __construct()
     {
-        parent::__construct();
+        // parent::__construct();
         $this->gemini = new GeminiService();
     }
     
