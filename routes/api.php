@@ -18,6 +18,9 @@ Route::prefix('ai')->group(function () {
     Route::post('/recommendations', [ProductAIController::class, 'getRecommendations']);
     Route::post('/track-view', [ProductAIController::class, 'trackView']);
     Route::post('/ai-suggestion', [ProductAIController::class, 'getAISuggestion']);
+    
+    // Image Recognition
+    Route::post('/analyze-image', [ProductAIController::class, 'analyzeImage']);
 
     
 

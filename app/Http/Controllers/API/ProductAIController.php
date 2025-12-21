@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Services\AI\ProductDescriptionService;
 use App\Services\AI\SentimentAnalysisService;
 use App\Services\AI\RecommendationService;
+use App\Services\AI\ImageRecognitionService;
 use Illuminate\Http\Request;
 
 
@@ -14,15 +15,18 @@ class ProductAIController extends Controller
     private $descriptionService;
     private $sentimentService;
     private $recommendationService;
+    private $imageRecognitionService;
     
     public function __construct(
         ProductDescriptionService $descriptionService,
         SentimentAnalysisService $sentimentService,
-        RecommendationService $recommendationService
+        RecommendationService $recommendationService,
+        ImageRecognitionService $imageRecognitionService
     ) {
         $this->descriptionService = $descriptionService;
         $this->sentimentService = $sentimentService;
         $this->recommendationService = $recommendationService;
+        $this->imageRecognitionService = $imageRecognitionService;
     }
 
     /**
@@ -114,6 +118,38 @@ class ProductAIController extends Controller
         );
 
         return response()->json($result);
+    }
+    /**
+     * Görsel analizi yap
+     */
+    public function analyzeImage(Request $request)
+    {
+        $validated = $request->validate([
+            'image' => 'required|image|mimes:jpeg,png,jpg,gif|max:5120' // 5MB max
+        ]);
+
+        try {
+            // Görseli geçici olarak kaydet
+            $image = $request->file('image');
+            $tempPath = $image->store('temp', 'public');
+            $fullPath = storage_path('app/public/' . $tempPath);
+
+            // Analiz et
+            $result = $this->imageRecognitionService->analyzeImage($fullPath);
+
+            // Geçici dosyayı sil
+            if (file_exists($fullPath)) {
+                unlink($fullPath);
+            }
+
+            return response()->json($result);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Görsel işlenemedi: ' . $e->getMessage()
+            ], 500);
+        }
     }
 
 }
